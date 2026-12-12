@@ -490,22 +490,40 @@ if(BUILD_WELLE_IO)
         src/welle-gui/*.cpp src/welle-gui/*.h src/welle-gui/*.qml
         src/input/*.cpp src/backend/*.cpp
     )
-    qt_add_lupdate(
-        TS_FILES ${welle_io_ts_files}
-        SOURCES ${welle_io_translation_sources}
-        LUPDATE_TARGET update_translations
-        NO_GLOBAL_TARGET
-    )
     # OUTPUT_LOCATION instead of QM_OUTPUT_DIRECTORY, which Qt 6.8 lacks
     set(welle_io_qm_dir ${CMAKE_CURRENT_BINARY_DIR}/i18n)
     set_source_files_properties(${welle_io_ts_files}
         PROPERTIES OUTPUT_LOCATION ${welle_io_qm_dir})
-    qt_add_lrelease(
-        TS_FILES ${welle_io_ts_files}
-        QM_FILES_OUTPUT_VARIABLE welle_io_qm_files
-        LRELEASE_TARGET release_translations
-        NO_GLOBAL_TARGET
-    )
+    if(Qt6Core_VERSION VERSION_LESS 6.7)
+        # Qt < 6.7 only knows the target-based signature of
+        # qt_add_lupdate/qt_add_lrelease; the target-less form with
+        # LUPDATE_TARGET/LRELEASE_TARGET was added in Qt 6.7. Without a
+        # target argument, Qt 6.5 mistakes TS_FILES for the target name
+        # and the configure fails. The lrelease umbrella target is called
+        # release_translations here as well, as long as NO_GLOBAL_TARGET
+        # is not passed.
+        qt_add_lupdate(${executableName}
+            TS_FILES ${welle_io_ts_files}
+            SOURCES ${welle_io_translation_sources}
+        )
+        qt_add_lrelease(${executableName}
+            TS_FILES ${welle_io_ts_files}
+            QM_FILES_OUTPUT_VARIABLE welle_io_qm_files
+        )
+    else()
+        qt_add_lupdate(
+            TS_FILES ${welle_io_ts_files}
+            SOURCES ${welle_io_translation_sources}
+            LUPDATE_TARGET update_translations
+            NO_GLOBAL_TARGET
+        )
+        qt_add_lrelease(
+            TS_FILES ${welle_io_ts_files}
+            QM_FILES_OUTPUT_VARIABLE welle_io_qm_files
+            LRELEASE_TARGET release_translations
+            NO_GLOBAL_TARGET
+        )
+    endif()
 
     # Embeds the .qm files into a target (welle-io, the GUI tests)
     function(welle_add_translations target)
