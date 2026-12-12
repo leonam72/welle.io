@@ -464,9 +464,10 @@ if(LIBAIRSPY_FOUND)
 endif()
 if(ANDROID)
     # input_factory.cpp includes android_rtl_sdr.h, which includes
-    # <QJniObject> from QtCore. The welle library does not link Qt
-    # anywhere else, so the header is not found on Android.
-    target_link_libraries(welle PRIVATE Qt6::Core)
+    # <QJniObject> and the private header
+    # <QtCore/private/qandroidextras_p.h>. The welle library does not
+    # link Qt anywhere else, so those headers are not found on Android.
+    target_link_libraries(welle PRIVATE Qt6::CorePrivate)
 endif()
 if(WIN32)
     target_link_libraries(welle PRIVATE ws2_32) # Winsock (rtl_tcp)
