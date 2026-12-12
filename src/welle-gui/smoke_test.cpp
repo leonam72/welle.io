@@ -380,7 +380,10 @@ QString CSmokeTest::graphicsApi() const
     case QSGRendererInterface::Software: return "software";
     case QSGRendererInterface::OpenGL: return "opengl";
     case QSGRendererInterface::Direct3D11: return "direct3d11";
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    // Direct3D12 was added in Qt 6.6; the Android CI still builds with Qt 6.5
     case QSGRendererInterface::Direct3D12: return "direct3d12";
+#endif
     case QSGRendererInterface::Vulkan: return "vulkan";
     case QSGRendererInterface::Metal: return "metal";
     case QSGRendererInterface::Null: return "null";
