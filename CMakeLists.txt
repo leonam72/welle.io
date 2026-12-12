@@ -251,12 +251,22 @@ include_directories(
     ${FFTW3F_INCLUDE_DIRS}
     ${KISS_INCLUDE_DIRS}
     ${AAC_INCLUDE_DIRS}
-    ${LIBRTLSDR_INCLUDE_DIRS}
-    ${LIBAIRSPY_INCLUDE_DIR}
     ${MPG123_INCLUDE_DIR}
     ${SoapySDR_INCLUDE_DIRS}
     ${FLACPP_INCLUDE_DIRS}
 )
+
+# The Find modules above do not fail when the library is missing, they
+# only set <name>-NOTFOUND variables. Adding those to the include or link
+# lists breaks the generate step (e.g. the Android CI, which has no
+# librtlsdr/libairspy), so only use them when actually found. The input
+# sources are already conditional on LIBRTLSDR_FOUND/LIBAIRSPY_FOUND.
+if(LIBRTLSDR_FOUND)
+    include_directories(${LIBRTLSDR_INCLUDE_DIRS})
+endif()
+if(LIBAIRSPY_FOUND)
+    include_directories(${LIBAIRSPY_INCLUDE_DIR})
+endif()
 
 set(backend_sources
     src/backend/ensemble_wait.cpp
@@ -441,13 +451,17 @@ set_property(TARGET welle PROPERTY SOVERSION "${LIB_MATCH_1}")
 set_property(TARGET welle PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 target_link_libraries(welle PRIVATE
-      ${LIBRTLSDR_LIBRARIES}
-      ${LIBAIRSPY_LIBRARIES}
       ${FFTW3F_LIBRARIES}
       ${AAC_LIBRARIES}
       ${SoapySDR_LIBRARIES}
       ${MPG123_LIBRARIES}
 )
+if(LIBRTLSDR_FOUND)
+    target_link_libraries(welle PRIVATE ${LIBRTLSDR_LIBRARIES})
+endif()
+if(LIBAIRSPY_FOUND)
+    target_link_libraries(welle PRIVATE ${LIBAIRSPY_LIBRARIES})
+endif()
 if(WIN32)
     target_link_libraries(welle PRIVATE ws2_32) # Winsock (rtl_tcp)
 endif()
